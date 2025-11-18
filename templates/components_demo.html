@@ -1,0 +1,374 @@
+{% extends 'base.html' %}
+
+{% block title %}UI组件库展示 - 商品管理系统{% endblock %}
+
+{% block content %}
+<!-- 页面头部 -->
+<div class="page-header">
+    <h1 class="page-title">UI组件库展示</h1>
+    <p class="page-description">查看所有可用的UI组件和设计元素</p>
+</div>
+
+<!-- 面包屑导航 -->
+<nav class="breadcrumb">
+    <span class="breadcrumb-item"><i class="fas fa-home"></i> 首页</span>
+    <span class="breadcrumb-item active">组件展示</span>
+</nav>
+
+<!-- ========== 1. 按钮组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">按钮组件</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap; margin-bottom: var(--spacing-4);">
+            <button class="btn btn-primary">主要按钮</button>
+            <button class="btn btn-secondary">次要按钮</button>
+            <button class="btn btn-success">成功按钮</button>
+            <button class="btn btn-warning">警告按钮</button>
+            <button class="btn btn-danger">危险按钮</button>
+            <button class="btn btn-outline">轮廓按钮</button>
+            <button class="btn btn-ghost">幽灵按钮</button>
+            <button class="btn btn-primary" disabled>禁用按钮</button>
+        </div>
+        
+        <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap; align-items: center;">
+            <button class="btn btn-primary btn-sm">小按钮</button>
+            <button class="btn btn-primary">默认按钮</button>
+            <button class="btn btn-primary btn-lg">大按钮</button>
+        </div>
+        
+        <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap; margin-top: var(--spacing-4);">
+            <button class="btn btn-primary">
+                <i class="fas fa-plus"></i> 添加商品
+            </button>
+            <button class="btn btn-success">
+                <i class="fas fa-download"></i> 导出数据
+            </button>
+            <button class="btn btn-danger">
+                <i class="fas fa-trash"></i> 删除
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 2. 表单组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">表单组件</h3>
+    </div>
+    <div class="card-body">
+        <form class="needs-validation">
+            <div class="grid grid-cols-2">
+                <div class="form-group">
+                    <label class="form-label form-label-required">商品名称</label>
+                    <input type="text" class="form-input" placeholder="请输入商品名称" required>
+                    <div class="form-feedback invalid-feedback">商品名称不能为空</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">商品SKU</label>
+                    <input type="text" class="form-input" placeholder="自动生成">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label form-label-required">商品分类</label>
+                    <select class="form-select" required>
+                        <option value="">请选择分类</option>
+                        <option>电子产品</option>
+                        <option>服装鞋帽</option>
+                        <option>食品饮料</option>
+                        <option>家居用品</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">商品价格</label>
+                    <input type="number" class="form-input" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">商品描述</label>
+                <textarea class="form-textarea" placeholder="请输入商品详细描述"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="featured">
+                    <label class="form-check-label" for="featured">设为推荐商品</label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="active" checked>
+                    <label class="form-check-label" for="active">立即上架</label>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-3);">
+                <button type="submit" class="btn btn-primary">提交</button>
+                <button type="reset" class="btn btn-outline">重置</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========== 3. 卡片组件 ========== -->
+<div class="grid grid-cols-4 mb-6">
+    <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+        <div class="stat-card-title">总销售额</div>
+        <div class="stat-card-value">¥128,456</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 12.5% 较上月
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <div class="stat-card-title">订单数量</div>
+        <div class="stat-card-value">1,234</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 8.3% 较上月
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        <div class="stat-card-title">商品总数</div>
+        <div class="stat-card-value">456</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-minus"></i> 持平
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+        <div class="stat-card-title">活跃用户</div>
+        <div class="stat-card-value">2,345</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 15.2% 较上月
+        </div>
+    </div>
+</div>
+
+<!-- ========== 4. 表格组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">商品列表</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-wrapper" style="border: none; box-shadow: none;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" data-select-all></th>
+                        <th>商品ID</th>
+                        <th>商品名称</th>
+                        <th>分类</th>
+                        <th>价格</th>
+                        <th>库存</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="checkbox" data-select-item></td>
+                        <td>#10001</td>
+                        <td>iPhone 15 Pro Max</td>
+                        <td>电子产品</td>
+                        <td>¥9,999.00</td>
+                        <td>128</td>
+                        <td><span class="badge badge-success">在售</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" data-select-item></td>
+                        <td>#10002</td>
+                        <td>MacBook Pro 16英寸</td>
+                        <td>电子产品</td>
+                        <td>¥19,999.00</td>
+                        <td>56</td>
+                        <td><span class="badge badge-success">在售</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" data-select-item></td>
+                        <td>#10003</td>
+                        <td>AirPods Pro 2</td>
+                        <td>电子产品</td>
+                        <td>¥1,899.00</td>
+                        <td>0</td>
+                        <td><span class="badge badge-danger">缺货</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" data-select-item></td>
+                        <td>#10004</td>
+                        <td>Nike Air Max 270</td>
+                        <td>服装鞋帽</td>
+                        <td>¥799.00</td>
+                        <td>234</td>
+                        <td><span class="badge badge-warning">预售</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer">
+        <div class="pagination">
+            <button class="pagination-item" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="pagination-item active">1</button>
+            <button class="pagination-item">2</button>
+            <button class="pagination-item">3</button>
+            <button class="pagination-item">4</button>
+            <button class="pagination-item">5</button>
+            <button class="pagination-item">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 5. 徽章组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">徽章组件</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
+            <span class="badge badge-primary">主要</span>
+            <span class="badge badge-success">成功</span>
+            <span class="badge badge-warning">警告</span>
+            <span class="badge badge-danger">危险</span>
+            <span class="badge badge-info">信息</span>
+            <span class="badge badge-gray">默认</span>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 6. 提示框组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">提示框组件</h3>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> 操作成功！商品已成功添加到库存中。
+        </div>
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> 警告：库存即将不足，请及时补货！
+        </div>
+        <div class="alert alert-danger">
+            <i class="fas fa-times-circle"></i> 错误：无法保存数据，请检查输入信息。
+        </div>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 提示：您有5条新订单待处理。
+        </div>
+    </div>
+</div>
+
+<!-- ========== 7. 空状态组件 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">空状态组件</h3>
+    </div>
+    <div class="card-body">
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-inbox" style="font-size: 80px; color: var(--color-gray-400);"></i>
+            </div>
+            <h3 class="empty-state-title">暂无数据</h3>
+            <p class="empty-state-desc">您还没有添加任何商品，点击下方按钮开始添加</p>
+            <button class="btn btn-primary">
+                <i class="fas fa-plus"></i> 添加商品
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 8. 加载动画 ========== -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">加载动画</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: var(--spacing-6); align-items: center;">
+            <div>
+                <p class="mb-2 text-sm text-gray">默认尺寸</p>
+                <div class="spinner"></div>
+            </div>
+            <div>
+                <p class="mb-2 text-sm text-gray">小尺寸</p>
+                <div class="spinner spinner-sm"></div>
+            </div>
+            <div>
+                <p class="mb-2 text-sm text-gray">按钮中使用</p>
+                <button class="btn btn-primary" disabled>
+                    <div class="spinner spinner-sm" style="border-top-color: white; border-color: rgba(255,255,255,0.3);"></div>
+                    加载中...
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 测试按钮 ========== -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">交互功能测试</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
+            <button class="btn btn-success" onclick="showToast('操作成功！', 'success')">
+                <i class="fas fa-check"></i> 显示成功提示
+            </button>
+            <button class="btn btn-warning" onclick="showToast('请注意检查！', 'warning')">
+                <i class="fas fa-exclamation-triangle"></i> 显示警告提示
+            </button>
+            <button class="btn btn-danger" onclick="showToast('操作失败！', 'danger')">
+                <i class="fas fa-times"></i> 显示错误提示
+            </button>
+            <button class="btn btn-primary" onclick="showToast('这是一条信息', 'info')">
+                <i class="fas fa-info"></i> 显示信息提示
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

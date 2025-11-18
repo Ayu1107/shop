@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}数据概览 - 商品管理系统{% endblock %}
+
+{% block content %}
+<!-- 页面头部 -->
+<div class="page-header">
+    <h1 class="page-title">数据概览</h1>
+    <p class="page-description">欢迎回来，这是您的业务数据总览</p>
+</div>
+
+<!-- 统计卡片 -->
+<div class="grid grid-cols-4 mb-6">
+    <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+        <div class="stat-card-title">今日销售额</div>
+        <div class="stat-card-value">¥18,456</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 12.5% 较昨日
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <div class="stat-card-title">今日订单</div>
+        <div class="stat-card-value">234</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 8.3% 较昨日
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        <div class="stat-card-title">商品总数</div>
+        <div class="stat-card-value">1,456</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-arrow-up"></i> 新增23件
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+        <div class="stat-card-title">待处理订单</div>
+        <div class="stat-card-value">45</div>
+        <div class="stat-card-trend">
+            <i class="fas fa-clock"></i> 需要处理
+        </div>
+    </div>
+</div>
+
+<!-- 主要内容区域 -->
+<div class="grid grid-cols-2 mb-6">
+    <!-- 最近订单 -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">最近订单</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-wrapper" style="border: none; box-shadow: none;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>客户</th>
+                            <th>金额</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#ORD-2024-001</td>
+                            <td>张三</td>
+                            <td>¥299.00</td>
+                            <td><span class="badge badge-success">已完成</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-2024-002</td>
+                            <td>李四</td>
+                            <td>¥1,899.00</td>
+                            <td><span class="badge badge-warning">待发货</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-2024-003</td>
+                            <td>王五</td>
+                            <td>¥599.00</td>
+                            <td><span class="badge badge-primary">处理中</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-2024-004</td>
+                            <td>赵六</td>
+                            <td>¥3,999.00</td>
+                            <td><span class="badge badge-success">已完成</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="/orders/" style="color: var(--color-primary); font-size: var(--font-size-sm);">
+                查看全部订单 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 库存预警 -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">库存预警</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-wrapper" style="border: none; box-shadow: none;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>商品名称</th>
+                            <th>当前库存</th>
+                            <th>预警值</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>iPhone 15 Pro</td>
+                            <td>8</td>
+                            <td>20</td>
+                            <td><span class="badge badge-warning">库存不足</span></td>
+                        </tr>
+                        <tr>
+                            <td>AirPods Pro 2</td>
+                            <td>0</td>
+                            <td>15</td>
+                            <td><span class="badge badge-danger">已缺货</span></td>
+                        </tr>
+                        <tr>
+                            <td>MacBook Air</td>
+                            <td>12</td>
+                            <td>10</td>
+                            <td><span class="badge badge-warning">库存不足</span></td>
+                        </tr>
+                        <tr>
+                            <td>Apple Watch</td>
+                            <td>3</td>
+                            <td>20</td>
+                            <td><span class="badge badge-danger">紧急补货</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="/inventory/" style="color: var(--color-primary); font-size: var(--font-size-sm);">
+                查看库存管理 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷操作 -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">快捷操作</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-cols-4">
+            <a href="{% url 'products:product_create' %}" style="text-decoration: none;">
+                <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
+                    <i class="fas fa-plus-circle" style="font-size: 48px; color: var(--color-primary); margin-bottom: var(--spacing-3);"></i>
+                    <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">添加商品</p>
+                </div>
+            </a>
+            
+            <a href="/categories/" style="text-decoration: none;">
+                <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
+                    <i class="fas fa-tags" style="font-size: 48px; color: var(--color-success); margin-bottom: var(--spacing-3);"></i>
+                    <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">分类管理</p>
+                </div>
+            </a>
+            
+            <a href="/orders/" style="text-decoration: none;">
+                <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
+                    <i class="fas fa-shopping-cart" style="font-size: 48px; color: var(--color-warning); margin-bottom: var(--spacing-3);"></i>
+                    <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">订单管理</p>
+                </div>
+            </a>
+            
+            <a href="/reports/" style="text-decoration: none;">
+                <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
+                    <i class="fas fa-chart-bar" style="font-size: 48px; color: var(--color-secondary); margin-bottom: var(--spacing-3);"></i>
+                    <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">数据报表</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    a > div:hover {
+        background-color: var(--color-primary-lighter) !important;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+</style>
+
+{% endblock %}
