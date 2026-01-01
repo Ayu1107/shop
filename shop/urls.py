@@ -27,6 +27,8 @@ urlpatterns = [
     path('', shop_views.dashboard, name='dashboard'),
     path('components/', shop_views.components_demo, name='components_demo'),
     path('products/', include('products.urls')),
+    path('users/', include('users.urls', namespace='users')),
+    path('orders/', include('orders.urls', namespace='orders')),
 ]
 
 # 开发环境下提供静态文件和媒体文件服务

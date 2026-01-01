@@ -6,11 +6,10 @@ import os
 import uuid
 from decimal import Decimal
 from django.db import models
-from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.text import slugify
 from django.urls import reverse
-
+from django.conf import settings
 
 # ==================== 基础抽象模型 ====================
 
@@ -55,7 +54,7 @@ class AuditModel(models.Model):
     记录创建者和更新者
     """
     created_by = models.ForeignKey(
-        User, 
+        settings.AUTH_USER_MODEL, 
         on_delete=models.SET_NULL,
         null=True, 
         blank=True,
@@ -63,7 +62,7 @@ class AuditModel(models.Model):
         verbose_name='创建者'
     )
     updated_by = models.ForeignKey(
-        User,
+        settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -178,7 +177,7 @@ class Product(TimeStampedModel, SoftDeleteModel, AuditModel):
     sku = models.CharField('商品编号', max_length=50, unique=True, help_text='Stock Keeping Unit')
     slug = models.SlugField('URL别名', max_length=200, unique=True, blank=True)
     category = models.ForeignKey(
-        Category,
+        'Category',
         on_delete=models.PROTECT,
         related_name='products',
         verbose_name='商品分类'

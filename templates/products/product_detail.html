@@ -1,0 +1,437 @@
+<!-- templates/shop/product_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - 商城管理系统{% endblock %}
+
+{% block extra_css %}
+<style>
+.product-gallery {
+    position: relative;
+}
+.main-image {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    cursor: zoom-in;
+}
+.thumbnail-list {
+    margin-top: 10px;
+}
+.thumbnail {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border: 2px solid transparent;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+}
+.thumbnail:hover, .thumbnail.active {
+    opacity: 1;
+    border-color: #007bff;
+}
+.specification-option {
+    margin-bottom: 10px;
+}
+.spec-btn {
+    margin: 2px;
+    min-width: 60px;
+}
+.price-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 0.5rem;
+}
+.stock-badge {
+    font-size: 0.875rem;
+}
+.operation-buttons .btn {
+    min-width: 120px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">商品管理</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- 商品图片区域 -->
+        <div class="col-lg-6">
+            <div class="card product-gallery">
+                <div class="card-body">
+                    <!-- 主图 -->
+                    <div class="text-center mb-3">
+                        <img id="mainImage" src="{% if main_image_url %}{{ main_image_url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" 
+                             alt="{{ product.name }}" class="img-fluid main-image" 
+                             style="max-height: 400px; cursor: zoom-in;"
+                             data-bs-toggle="modal" data-bs-target="#imageModal">
+                    </div>
+
+                    <!-- 缩略图列表 -->
+                    {% if product.images.exists %}
+                    <div class="thumbnail-list d-flex justify-content-center flex-wrap">
+                        {% for image in product.images.all %}
+                        <img src="{{ image.image.url }}" alt="{{ product.name }}" 
+                             class="thumbnail mx-1 {% if image.is_primary or image.image.url == main_image_url %}active{% endif %}"
+                             onclick="changeMainImage('{{ image.image.url }}', this)">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- 图片放大模态框 -->
+                    <div class="modal fade" id="imageModal" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">{{ product.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img id="modalImage" src="" alt="{{ product.name }}" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品描述卡片 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-file-alt me-2"></i>商品描述</h6>
+                </div>
+                <div class="card-body">
+                    {% if product.description %}
+                        <div class="product-description">
+                            {{ product.description|linebreaks }}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">暂无商品描述</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品信息区域 -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <!-- 商品标题和状态 -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="h3 mb-0">{{ product.name }}</h1>
+                        <div>
+                            {% if product.is_active %}
+                                <span class="badge bg-success">上架中</span>
+                            {% else %}
+                                <span class="badge bg-secondary">已下架</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- 商品分类 -->
+                    <div class="mb-3">
+                        <span class="text-muted">分类：</span>
+                        <a href="{% url 'products:category_update' product.category.pk %}" class="badge bg-primary text-decoration-none">
+                            {{ product.category.name }}
+                        </a>
+                    </div>
+
+                    <!-- 价格区域 -->
+                    <div class="price-section p-4 mb-4">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <span class="text-muted">销售价格</span>
+                                <h2 class="text-danger mb-0">¥{{ product.price }}</h2>
+                                {% if product.original_price %}
+                                <del class="text-muted">¥{{ product.original_price }}</del>
+                                <span class="badge bg-warning ms-2">省¥{{ product.get_discount_amount }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-auto">
+                                <div class="text-center">
+                                    <div class="h5 mb-1">{{ product.sales_count }}</div>
+                                    <small class="text-muted">已售</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 库存信息 -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">库存状态：</span>
+                            {% if product.stock > 10 %}
+                                <span class="badge bg-success stock-badge">充足 ({{ product.stock }}件)</span>
+                            {% elif product.stock > 0 %}
+                                <span class="badge bg-warning stock-badge">紧张 (仅剩{{ product.stock }}件)</span>
+                            {% else %}
+                                <span class="badge bg-danger stock-badge">缺货</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- 库存进度条 -->
+                        {% if product.stock > 0 %}
+                        <div class="progress mb-3" style="height: 6px;">
+                            {% widthratio product.stock 100 100 as stock_percent %}
+                            <div class="progress-bar {% if product.stock > 10 %}bg-success{% else %}bg-warning{% endif %}" 
+                                 style="width: {% if stock_percent > 100 %}100%{% else %}{{ stock_percent }}%{% endif %}">
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 商品规格（如果有） -->
+                    {% if product.specifications %}
+                    <div class="specification-section mb-4">
+                        <h6 class="mb-3">商品规格</h6>
+                        {% for spec in product.specifications %}
+                        <div class="specification-option">
+                            <label class="form-label">{{ spec.name }}：</label>
+                            <div>
+                                {% for value in spec.values %}
+                                <button type="button" class="btn btn-outline-secondary spec-btn {% if forloop.first %}active{% endif %}"
+                                        data-spec="{{ spec.name }}" data-value="{{ value }}">
+                                    {{ value }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- 操作按钮 -->
+                    <div class="operation-buttons mt-4">
+                        <div class="row g-2">
+                            <div class="col">
+                                <a href="{% url 'products:product_update' product.pk %}" class="btn btn-primary w-100">
+                                    <i class="fas fa-edit me-2"></i>编辑商品
+                                </a>
+                            </div>
+                            {% comment %} <div class="col">
+                                {% if product.is_active %}
+                                <form method="post" action="{% url 'products:product_detail' product.pk %}" class="d-inline w-100">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="fas fa-pause me-2"></i>下架商品
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="post" action="{% url 'product_toggle' product.pk %}" class="d-inline w-100">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-play me-2"></i>上架商品
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div> {% endcomment %}
+                            {% comment %} <div class="col">
+                                <button type="button" class="btn btn-outline-danger w-100" 
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i>删除商品
+                                </button>
+                            </div> {% endcomment %}
+                        </div>
+
+                        <!-- 辅助操作 -->
+                        <div class="row g-2 mt-2">
+                            <div class="col">
+                                <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-arrow-left me-2"></i>返回列表
+                                </a>
+                            </div>
+                            <div class="col">
+                                <a href="#" class="btn btn-outline-info w-100" onclick="window.print()">
+                                    <i class="fas fa-print me-2"></i>打印详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品统计信息 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-chart-bar me-2"></i>商品统计</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="h5 text-primary mb-1">{{ product.view_count }}</div>
+                            <small class="text-muted">浏览数量</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="h5 text-success mb-1">{{ product.sales_count }}</div>
+                            <small class="text-muted">销售数量</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="h5 text-info mb-1">{{ product.favorite_count }}</div>
+                            <small class="text-muted">收藏数量</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品时间信息 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-clock me-2"></i>时间信息</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">创建时间：</small>
+                            <div>{{ product.created_at|date:"Y-m-d H:i" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">更新时间：</small>
+                            <div>{{ product.updated_at|date:"Y-m-d H:i" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 相关商品（可选） -->
+    {% if related_products %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-link me-2"></i>相关商品</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for related in related_products %}
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card h-100">
+                                <img src="{% if related.main_image %}{{ related.main_image.url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" 
+                                     class="card-img-top" alt="{{ related.name }}" style="height: 150px; object-fit: cover;">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ related.name|truncatechars:30 }}</h6>
+                                    <p class="card-text text-danger mb-1">¥{{ related.price }}</p>
+                                    <small class="text-muted">库存: {{ related.stock }}</small>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <a href="{% url 'products:product_detail' related.pk %}" class="btn btn-sm btn-outline-primary w-100">查看详情</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">确认删除商品</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">警告！</h6>
+                    <p class="mb-0">您即将删除商品 "<strong>{{ product.name }}</strong>"，此操作不可恢复。</p>
+                </div>
+                
+                {% if product.orderitem_set.exists %}
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">无法删除</h6>
+                    <p class="mb-0">
+                        该商品还有 <strong>{{ product.orderitem_set.count }}</strong> 个订单关联，
+                        请先处理这些订单后再尝试删除商品。
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                {% if not product.orderitem_set.exists %}
+                <form method="post" action="{% url 'products:product_delete' product.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-danger" disabled>无法删除</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 切换主图
+function changeMainImage(imageUrl, element) {
+    document.getElementById('mainImage').src = imageUrl;
+    document.getElementById('modalImage').src = imageUrl;
+    
+    // 更新缩略图激活状态
+    document.querySelectorAll('.thumbnail').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    element.classList.add('active');
+}
+
+// 规格选择
+document.querySelectorAll('.spec-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const specification = this.getAttribute('data-spec');
+        const value = this.getAttribute('data-value');
+        
+        // 移除同规格其他按钮的激活状态
+        document.querySelectorAll(`.spec-btn[data-spec="${specification}"]`).forEach(b => {
+            b.classList.remove('active', 'btn-primary');
+            b.classList.add('btn-outline-secondary');
+        });
+        
+        // 激活当前按钮
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('active', 'btn-primary');
+        
+        console.log(`选择规格: ${specification} - ${value}`);
+        // 这里可以添加规格选择后的逻辑，比如更新价格、库存等
+    });
+});
+
+// 图片模态框显示大图
+document.getElementById('imageModal').addEventListener('show.bs.modal', function () {
+    const mainImageSrc = document.getElementById('mainImage').src;
+    document.getElementById('modalImage').src = mainImageSrc;
+});
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化模态框图片
+    const mainImageSrc = document.getElementById('mainImage').src;
+    document.getElementById('modalImage').src = mainImageSrc;
+    
+    // 如果有规格，默认选择第一个
+    document.querySelectorAll('.specification-option').forEach(option => {
+        const firstBtn = option.querySelector('.spec-btn');
+        if (firstBtn) {
+            firstBtn.click();
+        }
+    });
+});
+</script>
+{% endblock %}

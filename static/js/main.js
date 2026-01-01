@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initToasts();
     initFormValidation();
     initTableActions();
+    initDropdowns();
 });
 
 // ========== 侧边栏功能 ==========
@@ -207,6 +208,58 @@ function initTableActions() {
     // 单选功能
     document.querySelectorAll('[data-select-item]').forEach(checkbox => {
         checkbox.addEventListener('change', updateBatchActions);
+    });
+}
+
+// ========== 下拉菜单 (顶部用户菜单) ==========
+function initDropdowns() {
+    // 切换下拉菜单
+    document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
+        // 鼠标点击
+        toggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            const parent = this.closest('.dropdown');
+            const menu = parent?.querySelector('.dropdown-menu');
+            if (!menu) return;
+
+            // 切换当前菜单
+            const isShown = menu.classList.contains('show');
+            closeAllDropdowns();
+            if (!isShown) {
+                menu.classList.add('show');
+                this.setAttribute('aria-expanded', 'true');
+            } else {
+                this.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // 键盘激活（Enter / Space）
+        toggle.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
+        });
+    });
+
+    // 点击页面其它地方关闭下拉
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // ESC 关闭
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeAllDropdowns();
+    });
+}
+
+function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+        menu.classList.remove('show');
+        const toggle = menu.closest('.dropdown')?.querySelector('.dropdown-toggle');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
     });
 }
 

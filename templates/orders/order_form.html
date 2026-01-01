@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3">{{ title }}</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">收货人</label>
+      <input name="full_name" class="form-control" value="{% if order.shipping_address %}{{ order.shipping_address.full_name }}{% endif %}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">电话</label>
+      <input name="phone" class="form-control" value="{% if order.shipping_address %}{{ order.shipping_address.phone }}{% endif %}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">地址</label>
+      <input name="address_line1" class="form-control" value="{% if order.shipping_address %}{{ order.shipping_address.address_line1 }}{% endif %}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">城市</label>
+      <input name="city" class="form-control" value="{% if order.shipping_address %}{{ order.shipping_address.city }}{% endif %}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">国家</label>
+      <input name="country" class="form-control" value="{% if order.shipping_address %}{{ order.shipping_address.country }}{% endif %}">
+    </div>
+
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="{% if order %}{% url 'orders:detail' order.id %}{% else %}{% url 'orders:list' %}{% endif %}" class="btn btn-link">取消</a>
+  </form>
+</div>
+{% endblock %}

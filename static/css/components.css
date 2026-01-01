@@ -3,22 +3,62 @@
    ========================================== */
 
 /* === 按钮组件 === */
+/* 按钮样式 */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-2);
-  padding: var(--spacing-3) var(--spacing-6);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.5;
-  text-align: center;
-  white-space: nowrap;
-  border-radius: var(--radius-lg);
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+/* 按钮颜色变体 */
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background: var(--color-gray-500);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: var(--color-gray-600);
+}
+/* 按钮尺寸 */
+.btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+}
+
+.btn-danger {
+    background: var(--color-danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c82333;
 }
 
 .btn:disabled {
@@ -26,37 +66,9 @@
   cursor: not-allowed;
 }
 
-/* 按钮尺寸 */
-.btn-sm {
-  padding: var(--spacing-2) var(--spacing-4);
-  font-size: var(--font-size-xs);
-}
-
 .btn-lg {
   padding: var(--spacing-4) var(--spacing-8);
   font-size: var(--font-size-base);
-}
-
-/* 按钮颜色变体 */
-.btn-primary {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background-color: var(--color-secondary);
-  color: var(--color-white);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: #7c3aed;
 }
 
 .btn-success {
@@ -66,15 +78,6 @@
 
 .btn-success:hover:not(:disabled) {
   background-color: #059669;
-}
-
-.btn-danger {
-  background-color: var(--color-danger);
-  color: var(--color-white);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background-color: #dc2626;
 }
 
 .btn-warning {
@@ -129,7 +132,21 @@
   margin-left: var(--spacing-1);
 }
 
-.form-input,
+/* 表单输入框 */
+.form-input {
+    padding: 8px 12px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-fast);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
 .form-textarea,
 .form-select {
   display: block;
@@ -145,7 +162,6 @@
   outline: none;
 }
 
-.form-input:focus,
 .form-textarea:focus,
 .form-select:focus {
   border-color: var(--color-primary);
@@ -229,6 +245,13 @@
   cursor: pointer;
 }
 
+/* 复选框样式优化 */
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
 /* === 卡片组件 === */
 .card {
   background-color: var(--color-white);
@@ -244,6 +267,9 @@
 }
 
 .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--spacing-5) var(--spacing-6);
   border-bottom: 1px solid var(--color-border-light);
   background-color: var(--color-gray-50);
@@ -332,6 +358,7 @@
   transition: background-color var(--transition-fast);
 }
 
+/* 表格悬停效果 */
 .table tbody tr:hover {
   background-color: var(--color-gray-50);
 }
@@ -353,13 +380,13 @@
 
 /* === 徽章组件 === */
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--spacing-1) var(--spacing-3);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-full);
-  line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: var(--font-weight-medium);
 }
 
 .badge-primary {

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}注销 - 商城管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">您已成功注销</h5>
+                    <p class="card-text">感谢您使用我们的系统。</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary">重新登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

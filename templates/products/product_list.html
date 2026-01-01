@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}商品列表 - 商品管理系统{% endblock %}
+
+{% block content %}
+<!-- 页面头部 -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title">商品管理</h1>
+</div>
+
+            <!-- 搜索和筛选栏 -->
+            <div class="card mb-4">
+    <div class="card-body .p-4">
+        <form method="get" style="display: flex; gap: var(--spacing-3); align-items: center; width:100%;">
+            <!-- 搜索框 -->
+            <div style="flex: 1;">
+                <input type="text" 
+                       id="searchInput"
+                       name="q"
+                       value="{{ search_query }}"
+                       class="form-input" 
+                       placeholder="搜索商品名称、SKU..." 
+                       style="width: 100%;">
+            </div>
+            
+            <!-- 分类筛选 -->
+            <select name="category" class="form-input" style="width: 200px;">
+                <option value="">全部分类</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            
+            <!-- 状态筛选 -->
+            <select class="form-input" style="width: 150px;" name="status">
+                <option value="">全部状态</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>上架中</option>
+                <option value="draft" {% if selected_status == 'draft' %}selected{% endif %}>草稿</option>
+                <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>已下架</option>
+                <option value="out_of_stock" {% if selected_status == 'out_of_stock' %}selected{% endif %}>缺货</option>
+            </select>
+            
+            <!-- 搜索按钮 -->
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+            
+            <!-- 重置按钮 -->
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> 重置
+            </a>
+        </form>
+    </div>
+</div>
+
+<!-- 商品列表卡片 -->
+<div class="card">
+    <div class="card-header">
+        <div
+        <h3 class="card-title">商品列表</h3>
+        <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 添加商品
+        </a>
+    </div>
+        <div class="card-actions">
+                <a href="{% url 'products:product_export_csv' %}{% if search_query or selected_category or selected_status %}?{% endif %}{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}"
+                   class="btn btn-sm btn-secondary">
+                    <i class="fas fa-download"></i> 导出 CSV
+                </a>
+        </div>
+    </div>
+    
+    <div class="card-body" style="padding: 0;">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">
+                            <input type="checkbox" id="selectAll">
+                        </th>
+                        <th style="width: 80px;">ID</th>
+                        <th style="width: 100px;">商品图片</th>
+                        <th>商品名称</th>
+                        <th style="width: 150px;">SKU</th>
+                        <th style="width: 120px;">分类</th>
+                        <th style="width: 120px;">价格</th>
+                        <th style="width: 100px;">库存</th>
+                        <th style="width: 100px;">状态</th>
+                        <th style="width: 200px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if products %}
+                        {% for product in products %}
+                        <tr>
+                            <!-- 复选框 -->
+                            <td>
+                                <input type="checkbox" class="product-checkbox" value="{{ product.id }}">
+                            </td>
+                            
+                            <!-- ID -->
+                            <td>{{ product.id }}</td>
+                            
+                            <!-- 商品图片 -->
+                            <td>
+                                {% if product.main_image %}
+                                <img src="{{ product.main_image.url }}" 
+                                     alt="{{ product.name }}" 
+                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-gray-200);">
+                                {% else %}
+                                <div style="width: 60px; height: 60px; background: var(--color-gray-100); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-gray-200);">
+                                    <i class="fas fa-image" style="color: var(--color-gray-400); font-size: 24px;"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- 商品名称 -->
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <strong style="color: var(--color-text-primary);">{{ product.name }}</strong>
+                                    {% if product.short_description %}
+                                    <small style="color: var(--color-text-secondary); line-height: 1.4;">
+                                        {{ product.short_description|truncatechars:60 }}
+                                    </small>
+                                    {% endif %}
+                                    
+                                    <!-- 标签 -->
+                                    <div style="display: flex; gap: 4px; margin-top: 4px;">
+                                        {% if product.is_featured %}
+                                        <span class="badge" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); font-size: 11px;">
+                                            <i class="fas fa-star"></i> 精选
+                                        </span>
+                                        {% endif %}
+                                        {% if product.is_new %}
+                                        <span class="badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-size: 11px;">
+                                            <i class="fas fa-sparkles"></i> 新品
+                                        </span>
+                                        {% endif %}
+                                        {% if product.is_hot %}
+                                        <span class="badge" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); font-size: 11px;">
+                                            <i class="fas fa-fire"></i> 热卖
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <!-- SKU -->
+                            <td>
+                                <code style="background: var(--color-gray-100); padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+                                    {{ product.sku }}
+                                </code>
+                            </td>
+                            
+                            <!-- 分类 -->
+                            <td>
+                                {% if product.category %}
+                                <span class="badge badge-info">
+                                    <i class="fas fa-tag"></i> {{ product.category.name }}
+                                </span>
+                                {% else %}
+                                <span style="color: var(--color-text-tertiary);">未分类</span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- 价格 -->
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <strong style="color: var(--color-danger); font-size: 15px;">
+                                        ¥{{ product.price }}
+                                    </strong>
+                                    {% if product.compare_price %}
+                                    <small style="text-decoration: line-through; color: var(--color-text-tertiary);">
+                                        ¥{{ product.compare_price }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            
+                            <!-- 库存 -->
+                            <td>
+                                {% if product.stock > product.stock_warning %}
+                                <span class="badge badge-success">
+                                    <i class="fas fa-check-circle"></i> {{ product.stock }}
+                                </span>
+                                {% elif product.stock > 0 %}
+                                <span class="badge badge-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> {{ product.stock }}
+                                </span>
+                                {% else %}
+                                <span class="badge badge-danger">
+                                    <i class="fas fa-times-circle"></i> 缺货
+                                </span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- 状态 -->
+                            <td>
+                                {% if product.status == 'active' %}
+                                <span class="badge badge-success">
+                                    <i class="fas fa-check"></i> {{ product.get_status_display }}
+                                </span>
+                                {% elif product.status == 'draft' %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-edit"></i> {{ product.get_status_display }}
+                                </span>
+                                {% elif product.status == 'inactive' %}
+                                <span class="badge badge-danger">
+                                    <i class="fas fa-times"></i> {{ product.get_status_display }}
+                                </span>
+                                {% else %}
+                                <span class="badge badge-warning">
+                                    <i class="fas fa-box"></i> {{ product.get_status_display }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- 操作按钮 -->
+                            <td>
+                                <div style="display: flex; gap: 4px;">
+                                    <a href="{% url 'products:product_detail' product.pk %}" 
+                                       class="btn btn-sm btn-info" 
+                                       title="查看详情">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'products:product_update' product.pk %}" 
+                                       class="btn btn-sm btn-primary" 
+                                       title="编辑">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% comment %} <button onclick="confirmDelete('{{ product.id }}', '{{ product.name }}')"
+                                       class="btn btn-sm btn-danger" 
+                                       title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button> {% endcomment %}
+                                    <a href="{% url 'products:product_delete' product.pk %}" 
+                                       class="btn btn-sm btn-danger" 
+                                       title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <!-- 空状态 -->
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 80px 20px;">
+                                <div style="color: var(--color-text-tertiary);">
+                                    <i class="fas fa-box-open" style="font-size: 64px; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                                    <p style="font-size: 18px; margin-bottom: 10px; font-weight: var(--font-weight-medium);">
+                                        暂无商品数据
+                                    </p>
+                                    <p style="font-size: 14px; margin-bottom: 24px; color: var(--color-text-tertiary);">
+                                        您还没有添加任何商品,点击下方按钮开始添加
+                                    </p>
+                                    <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> 立即添加商品
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 底部信息和分页 -->
+    {% if products %}
+    <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+            共 <strong style="color: var(--color-primary);">{{ total_count }}</strong> 件商品
+        </div>
+        
+        <!-- 批量操作 -->
+        {% comment %} <div style="display: flex; gap: var(--spacing-2); align-items: center;">
+            <select id="bulkAction" class="form-input" style="width: 150px;">
+                <option value="">批量操作</option>
+                <option value="activate">批量上架</option>
+                <option value="deactivate">批量下架</option>
+                <option value="delete">批量删除</option>
+            </select>
+            <button onclick="executeBulkAction()" class="btn btn-sm btn-secondary">
+                <i class="fas fa-check"></i> 执行
+            </button>
+        </div> {% endcomment %}
+        
+        <!-- 分页 -->
+        <div>
+            {% if is_paginated %}
+            <nav aria-label="分页导航">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="上一页">&laquo;</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+
+                    {% for num in paginator.page_range %}
+                        {% if num == page_obj.number %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                            <li class="page-item"><a class="page-link" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                        {% elif num == 1 %}
+                            <li class="page-item"><a class="page-link" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page=1">1</a></li>
+                        {% elif num == paginator.num_pages %}
+                            <li class="page-item"><a class="page-link" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ paginator.num_pages }}">{{ paginator.num_pages }}</a></li>
+                        {% elif forloop.first or forloop.last %}
+                            {# skip #}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="下一页">&raquo;</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+
+
+
+</style>
+
+<script>
+// 全选/取消全选
+document.getElementById('selectAll')?.addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.product-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+});
+
+// 删除确认
+function confirmDelete(productId, productName) {
+    if (confirm(`确定要删除商品「${productName}」吗？\n\n此操作不可恢复！`)) {
+        // 发送删除请求
+        window.location.href = `/products/${productId}/delete/`;
+    }
+}
+
+// 批量操作
+function executeBulkAction() {
+    const action = document.getElementById('bulkAction').value;
+    const selectedIds = Array.from(document.querySelectorAll('.product-checkbox:checked'))
+        .map(cb => cb.value);
+    
+    if (!action) {
+        alert('请选择要执行的操作');
+        return;
+    }
+    
+    if (selectedIds.length === 0) {
+        alert('请至少选择一件商品');
+        return;
+    }
+    
+    const actionText = {
+        'activate': '批量上架',
+        'deactivate': '批量下架',
+        'delete': '批量删除'
+    }[action];
+    
+    if (confirm(`确定要${actionText} ${selectedIds.length} 件商品吗？`)) {
+        console.log(`执行${actionText}:`, selectedIds);
+        // 这里添加批量操作的实际逻辑
+        alert('功能开发中...');
+    }
+}
+
+// 搜索由服务器端处理（表单 GET 提交），无需前端实时过滤
+</script>
+
+{% endblock %}

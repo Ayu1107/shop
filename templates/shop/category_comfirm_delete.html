@@ -1,0 +1,51 @@
+<!-- templates/shop/category_confirm_delete.html -->
+{% extends 'base.html' %}
+
+{% block title %}删除分类 - 商城管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">确认删除分类</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">警告！</h6>
+                        <p class="mb-0">您即将删除分类 "<strong>{{ category.name }}</strong>"，此操作不可恢复。</p>
+                    </div>
+                    
+                    {% if category.product_set.exists %}
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">无法删除</h6>
+                        <p class="mb-0">
+                            该分类下还有 <strong>{{ category.product_set.count }}</strong> 个商品，
+                            请先转移或删除这些商品后再尝试删除分类。
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'category_list' %}" class="btn btn-secondary">取消</a>
+                            
+                            {% if not category.product_set.exists %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> 确认删除
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-danger" disabled>
+                                无法删除
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
