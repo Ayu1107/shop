@@ -1,0 +1,229 @@
+<!-- templates/users/profile.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - 商城管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>{{ title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#basic" type="button" role="tab">
+                                基本信息
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="profile-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#profile" type="button" role="tab">
+                                个人资料
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="password-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#password" type="button" role="tab">
+                                修改密码
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-4" id="profileTabsContent">
+                        <!-- 基本信息标签页 -->
+                        <div class="tab-pane fade show active" id="basic" role="tabpanel">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="user">
+                                
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">用户名</label>
+                                                    {{ user_form.username }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">邮箱</label>
+                                                    {{ user_form.email }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">名字</label>
+                                                    {{ user_form.first_name }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">姓氏</label>
+                                                    {{ user_form.last_name }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">电话</label>
+                                            {{ user_form.phone }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">地址</label>
+                                            {{ user_form.address }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <div class="text-center mb-3">
+                                            {% if user.avatar %}
+                                                <img src="{{ user.avatar.url }}" alt="头像" 
+                                                     class="img-thumbnail rounded-circle" style="width: 150px; height: 150px;">
+                                            {% else %}
+                                                <img src="{% static 'images/default-avatar.png' %}" alt="默认头像" 
+                                                     class="img-thumbnail rounded-circle" style="width: 150px; height: 150px;">
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">头像</label>
+                                            {{ user_form.avatar }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">生日</label>
+                                            {{ user_form.date_of_birth }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>保存基本信息
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 个人资料标签页 -->
+                        <div class="tab-pane fade" id="profile" role="tabpanel">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="profile">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">个人简介</label>
+                                            {{ profile_form.bio }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">公司</label>
+                                            {{ profile_form.company }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">网站</label>
+                                            {{ profile_form.website }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <h6>社交媒体</h6>
+                                        <div class="mb-3">
+                                            <label class="form-label">Facebook</label>
+                                            {{ profile_form.facebook }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Twitter</label>
+                                            {{ profile_form.twitter }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">LinkedIn</label>
+                                            {{ profile_form.linkedin }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Instagram</label>
+                                            {{ profile_form.instagram }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <h6>通知设置</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch mb-3">
+                                            {{ profile_form.email_notifications }}
+                                            <label class="form-check-label">邮件通知</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch mb-3">
+                                            {{ profile_form.sms_notifications }}
+                                            <label class="form-check-label">短信通知</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>保存个人资料
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 修改密码标签页 -->
+                        <div class="tab-pane fade" id="password" role="tabpanel">
+                            <form method="post" action="{% url 'change_password' %}">
+                                {% csrf_token %}
+                                
+                                <div class="row justify-content-center">
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <label class="form-label">当前密码</label>
+                                            {{ password_form.current_password }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">新密码</label>
+                                            {{ password_form.new_password1 }}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">确认新密码</label>
+                                            {{ password_form.new_password2 }}
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-key me-2"></i>修改密码
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

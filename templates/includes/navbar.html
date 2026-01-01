@@ -6,12 +6,14 @@
             <i class="fas fa-bars"></i>
         </button>
         
-        <!-- 搜索框 -->
+        {% comment %} <!-- 搜索框 -->
         <div class="search-box">
             <i class="fas fa-search search-box-icon"></i>
             <input type="text" class="search-box-input" placeholder="搜索商品、订单...">
-        </div>
+        </div> {% endcomment %}
     </div>
+
+
     
     <div class="navbar-right">
         <!-- 通知图标 -->
@@ -19,20 +21,55 @@
             <i class="fas fa-bell"></i>
             <span class="navbar-notification-badge"></span>
         </div>
-        
+
         <!-- 消息图标 -->
         <div class="navbar-notification" title="消息">
             <i class="fas fa-envelope"></i>
         </div>
-        
-        <!-- 用户信息 -->
-        <div class="navbar-user">
-            <div class="navbar-user-avatar">A</div>
-            <div class="navbar-user-info">
-                <div class="navbar-user-name">管理员</div>
-                <div class="navbar-user-role">超级管理员</div>
+        <!-- 用户区 -->
+        {# 用户区：登录后显示下拉菜单，未登录显示登录/注册链接 #}
+        {% if user.is_authenticated %}
+            <div class="navbar-user dropdown">
+                <div class="dropdown-toggle d-flex align-items-center" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" tabindex="0">
+                    <div class="navbar-user-avatar">A</div>
+                    <div class="navbar-user-info ms-2">
+                        <div class="navbar-user-name">{{ user.username }}</div>
+                        {% if user.is_admin %}
+                            <div class="navbar-user-role">管理员</div>
+                        {% elif user.is_staff_member %}
+                            <div class="navbar-user-role">员工</div>
+                        {% else %}
+                            <div class="navbar-user-role">客户</div>
+                        {% endif %}
+                    </div>
+                    <i class="fas fa-chevron-down ms-2" style="color: var(--color-text-secondary); font-size: var(--font-size-xs);"></i>
+                </div>
+                
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="{% url 'users:profile' %}">
+                        <i class="fas fa-user me-2"></i>个人资料
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'users:user_logout' %}" class="dropdown-item border-0 p-0">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2"></i>退出登录
+                            </button>
+                        </form>
+                    </li>
+                </ul>
             </div>
-            <i class="fas fa-chevron-down" style="color: var(--color-text-secondary); font-size: var(--font-size-xs);"></i>
+        {% else %}
+        <div class="navbar-auth d-flex">
+            <a class="nav-link" href="{% url 'users:user_login' %}"><i class="fas fa-sign-in-alt me-1"></i>登录</a>
+            <a class="nav-link ms-2" href="{% url 'users:register' %}"><i class="fas fa-user-plus me-1"></i>注册</a>
         </div>
+        {% endif %}
+
+        {% if user.is_authenticated and user.is_superuser %}
+        <a href="{% url 'admin:index' %}" class="btn btn-danger ms-3">系统管理</a>
+        {% endif %}
+
     </div>
 </header>

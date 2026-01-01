@@ -11,7 +11,7 @@
         <!-- 主菜单 -->
         <div class="sidebar-group-title">主菜单</div>
         
-        <a href="/" class="sidebar-nav-item active">
+        <a href="/" class="sidebar-nav-item {% if request.path == '/' %}active{% endif %}">
             <i class="fas fa-chart-line sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">数据概览</span>
         </a>
@@ -19,35 +19,35 @@
         <!-- 商品管理 -->
         <div class="sidebar-group-title">商品管理</div>
         
-        <a href="/products/" class="sidebar-nav-item">
+        <a href="{% url 'products:product_list' %}" class="sidebar-nav-item {% if request.path == '/products/' or 'products' in request.path and 'category' not in request.path and 'inventory' not in request.path %}active{% endif %}">
             <i class="fas fa-box sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">商品列表</span>
         </a>
         
-        <a href="/products/add/" class="sidebar-nav-item">
+        <a href="{% url 'products:product_create' %}" class="sidebar-nav-item {% if request.path == '/products/create/' %}active{% endif %}">
             <i class="fas fa-plus-circle sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">添加商品</span>
         </a>
         
-        <a href="/categories/" class="sidebar-nav-item">
+        <a href="{% url 'products:category_list' %}" class="sidebar-nav-item {% if 'category' in request.path %}active{% endif %}">
             <i class="fas fa-tags sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">分类管理</span>
         </a>
         
-        <a href="/inventory/" class="sidebar-nav-item">
+        {% comment %} <a href="{% url 'products:inventory' %}" class="sidebar-nav-item {% if 'inventory' in request.path %}active{% endif %}">
             <i class="fas fa-warehouse sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">库存管理</span>
-        </a>
+        </a> {% endcomment %}
         
         <!-- 订单管理 -->
         <div class="sidebar-group-title">订单管理</div>
         
-        <a href="/orders/" class="sidebar-nav-item">
+        <a href="{% url 'orders:order_list' %}" class="sidebar-nav-item {% if 'orders' in request.path %}active{% endif %}">
             <i class="fas fa-shopping-cart sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">订单列表</span>
         </a>
         
-        <a href="/orders/pending/" class="sidebar-nav-item">
+        <a href="/orders/pending/" class="sidebar-nav-item {% if request.path == '/orders/pending/' %}active{% endif %}">
             <i class="fas fa-clock sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">待处理订单</span>
         </a>
@@ -55,17 +55,17 @@
         <!-- 系统设置 -->
         <div class="sidebar-group-title">系统</div>
         
-        <a href="/users/" class="sidebar-nav-item">
+        {% comment %} <a href="/users/" class="sidebar-nav-item {% if request.path == '/users/' %}active{% endif %}">
             <i class="fas fa-users sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">用户管理</span>
-        </a>
+        </a> {% endcomment %}
         
-        <a href="/settings/" class="sidebar-nav-item">
+        {% comment %} <a href="/settings/" class="sidebar-nav-item {% if request.path == '/settings/' %}active{% endif %}">
             <i class="fas fa-cog sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">系统设置</span>
-        </a>
+        </a> {% endcomment %}
         
-        <a href="/reports/" class="sidebar-nav-item">
+        <a href="/reports/" class="sidebar-nav-item {% if request.path == '/reports/' %}active{% endif %}">
             <i class="fas fa-file-alt sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">报表中心</span>
         </a>

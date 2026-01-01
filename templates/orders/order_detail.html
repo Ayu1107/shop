@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}订单详情{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3">订单 {{ order.order_number }}</h1>
+  <div class="mb-3">
+    <strong>状态：</strong> {{ order.get_status_display }}
+    <strong class="ms-4">支付：</strong> {{ order.get_payment_status_display }}
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <h5>收货信息</h5>
+      {% if order.shipping_address %}
+      <p>{{ order.shipping_address.full_name }}<br>
+      {{ order.shipping_address.address_line1 }} {{ order.shipping_address.city }} {{ order.shipping_address.country }}<br>
+      {{ order.shipping_address.phone }}</p>
+      {% else %}
+      <p class="text-muted">未填写收货信息</p>
+      {% endif %}
+
+      <h5 class="mt-4">订单备注</h5>
+      <p>{{ order.note|default:'暂无' }}</p>
+    </div>
+
+    <div class="col-md-6">
+      <h5>金额</h5>
+      <p>商品小计：¥{{ order.subtotal }}<br>
+      运费：¥{{ order.shipping_cost }}<br>
+      税费：¥{{ order.tax }}<br>
+      <strong>总计：¥{{ order.total }}</strong></p>
+
+      <h5 class="mt-4">操作</h5>
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <select name="status" class="form-select form-select-sm" style="width:200px">
+          {% for key,label in order.ORDER_STATUS %}
+            <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <input type="hidden" name="action" value="change_status">
+        <button type="submit" class="btn btn-sm btn-primary">更新状态</button>
+      </form>
+
+      <form method="post" class="mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="cancel">
+        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确认取消订单？');">取消订单</button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mt-4">订单明细</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr><th>商品</th><th class="text-end">单价</th><th class="text-center">数量</th><th class="text-end">小计</th></tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td>{{ item.product_name }}</td>
+          <td class="text-end">¥{{ item.unit_price }}</td>
+          <td class="text-center">{{ item.quantity }}</td>
+          <td class="text-end">¥{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <a href="{% url 'orders:order_edit' order.id %}" class="btn btn-secondary btn-sm">编辑订单</a>
+  <a href="{% url 'orders:order_list' %}" class="btn btn-link btn-sm">返回列表</a>
+</div>
+{% endblock %}

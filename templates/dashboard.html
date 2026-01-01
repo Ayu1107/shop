@@ -92,7 +92,7 @@
             </div>
         </div>
         <div class="card-footer">
-            <a href="/orders/" style="color: var(--color-primary); font-size: var(--font-size-sm);">
+            <a href="{% url 'orders:order_list' %}" style="color: var(--color-primary); font-size: var(--font-size-sm);">
                 查看全部订单 <i class="fas fa-arrow-right"></i>
             </a>
         </div>
@@ -165,21 +165,21 @@
                 </div>
             </a>
             
-            <a href="/categories/" style="text-decoration: none;">
+            <a href="{% url 'products:product_create' %}" style="text-decoration: none;">
                 <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
                     <i class="fas fa-tags" style="font-size: 48px; color: var(--color-success); margin-bottom: var(--spacing-3);"></i>
                     <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">分类管理</p>
                 </div>
             </a>
             
-            <a href="/orders/" style="text-decoration: none;">
+            <a href="{% url 'products:product_create' %}" style="text-decoration: none;">
                 <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
                     <i class="fas fa-shopping-cart" style="font-size: 48px; color: var(--color-warning); margin-bottom: var(--spacing-3);"></i>
                     <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">订单管理</p>
                 </div>
             </a>
             
-            <a href="/reports/" style="text-decoration: none;">
+            <a href="{% url 'products:product_create' %}" style="text-decoration: none;">
                 <div style="text-align: center; padding: var(--spacing-6); border-radius: var(--radius-lg); background-color: var(--color-gray-50); transition: all var(--transition-fast); cursor: pointer;">
                     <i class="fas fa-chart-bar" style="font-size: 48px; color: var(--color-secondary); margin-bottom: var(--spacing-3);"></i>
                     <p style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">数据报表</p>

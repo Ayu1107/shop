@@ -128,7 +128,7 @@ input, textarea, select {
 .mt-4 { margin-top: var(--spacing-4); }
 .mt-6 { margin-top: var(--spacing-6); }
 .mt-8 { margin-top: var(--spacing-8); }
-
+/* 间距工具类 */
 .mb-0 { margin-bottom: 0; }
 .mb-1 { margin-bottom: var(--spacing-1); }
 .mb-2 { margin-bottom: var(--spacing-2); }
