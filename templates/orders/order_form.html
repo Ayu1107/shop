@@ -29,7 +29,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary">保存</button>
-    <a href="{% if order %}{% url 'orders:detail' order.id %}{% else %}{% url 'orders:list' %}{% endif %}" class="btn btn-link">取消</a>
+    <a href="{% if order %}{% url 'orders:order_detail' order.id %}{% else %}{% url 'orders:order_list' %}{% endif %}" class="btn btn-link">取消</a>
   </form>
 </div>
 {% endblock %}

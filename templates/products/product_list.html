@@ -63,10 +63,15 @@
         </a>
     </div>
         <div class="card-actions">
-                <a href="{% url 'products:product_export_csv' %}{% if search_query or selected_category or selected_status %}?{% endif %}{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}"
-                   class="btn btn-sm btn-secondary">
-                    <i class="fas fa-download"></i> 导出 CSV
-                </a>
+                <div class="btn-group">
+                    <a href="{% url 'products:product_export_csv' %}{% if search_query or selected_category or selected_status %}?{% endif %}{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}"
+                       class="btn btn-sm btn-secondary">
+                        <i class="fas fa-download"></i> 导出 CSV
+                    </a>
+                    {% comment %} <button type="button" id="asyncExportBtn" class="btn btn-sm btn-outline-secondary" title="异步导出">
+                        <i class="fas fa-cloud-download-alt"></i> 异步导出
+                    </button> {% endcomment %}
+                </div>
         </div>
     </div>
     
@@ -379,6 +384,42 @@ function executeBulkAction() {
 }
 
 // 搜索由服务器端处理（表单 GET 提交），无需前端实时过滤
+
+// 异步导出逻辑
+document.getElementById('asyncExportBtn')?.addEventListener('click', function() {
+    if (!confirm('确认开始异步导出当前筛选结果吗？导出完成后可在导出任务列表下载。')) return;
+
+    const data = new URLSearchParams();
+    const q = '{{ search_query|urlencode }}';
+    const category = '{{ selected_category|default_if_none:""|urlencode }}';
+    const status = '{{ selected_status|default_if_none:""|urlencode }}';
+    if (q) data.append('q', q);
+    if (category) data.append('category', category);
+    if (status) data.append('status', status);
+
+    fetch('{% url "products:product_export_async" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: data.toString(),
+        credentials: 'same-origin'
+    })
+    .then(resp => resp.json())
+    .then(data => {
+        if (data.success) {
+            alert('导出任务已创建（ID: ' + data.job_id + '），稍后可下载。');
+        } else {
+            alert('创建导出任务失败：' + (data.message || '未知错误'));
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('请求失败，请查看控制台');
+    });
+});
 </script>
 
 {% endblock %}

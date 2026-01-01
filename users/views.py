@@ -82,7 +82,7 @@ def user_login(request):
                 if not remember_me:
                     request.session.set_expiry(0)  # 浏览器关闭时过期
                 
-                messages.success(request, _('Login successful!'))
+                    messages.success(request, _('登录成功！'))
                 
                 # 检查next参数
                 next_url = request.GET.get('next')
@@ -95,9 +95,9 @@ def user_login(request):
                 else:
                     return redirect('home')
             else:
-                messages.error(request, _('Invalid username or password.'))
+                    messages.error(request, _('用户名或密码错误。'))
         else:
-            messages.error(request, _('Please correct the errors below.'))
+            messages.error(request, _('请更正下面的错误。'))
     else:
         form = UserLoginForm()
     
@@ -113,7 +113,7 @@ def user_logout(request):
     用户登出视图
     """
     logout(request)
-    messages.success(request, _('You have been successfully logged out.'))
+    messages.success(request, _('您已成功登出。'))
     return redirect('users:user_login')
 
 @login_required
@@ -131,10 +131,10 @@ def profile(request):
         if user_form.is_valid() and profile_form.is_valid():
             user_form.save()
             profile_form.save()
-            messages.success(request, _('Profile updated successfully!'))
+            messages.success(request, _('个人资料更新成功！'))
             return redirect('profile')
         else:
-            messages.error(request, _('Please correct the errors below.'))
+            messages.error(request, _('请更正下面的错误。'))
     else:
         user_form = UserUpdateForm(instance=user)
         profile_form = UserProfileForm(instance=profile)
@@ -156,10 +156,10 @@ def change_password(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)  # 保持用户登录状态
-            messages.success(request, _('Password changed successfully!'))
+            messages.success(request, _('密码修改成功！'))
             return redirect('profile')
         else:
-            messages.error(request, _('Please correct the errors below.'))
+            messages.error(request, _('请更正下面的错误。'))
     else:
         form = PasswordChangeForm(request.user)
     

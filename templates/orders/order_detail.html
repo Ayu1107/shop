@@ -70,7 +70,7 @@
     </table>
   </div>
 
-  <a href="{% url 'orders:edit' order.id %}" class="btn btn-secondary btn-sm">编辑订单</a>
-  <a href="{% url 'orders:list' %}" class="btn btn-link btn-sm">返回列表</a>
+  <a href="{% url 'orders:order_edit' order.id %}" class="btn btn-secondary btn-sm">编辑订单</a>
+  <a href="{% url 'orders:order_list' %}" class="btn btn-link btn-sm">返回列表</a>
 </div>
 {% endblock %}

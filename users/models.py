@@ -48,6 +48,24 @@ class User(AbstractUser):
     def is_admin(self):
         return self.user_type == 'admin'
 
+    def save(self, *args, **kwargs):
+        """
+        在保存时同步 user_type 与 Django 的权限标志。
+        - `admin` 类型自动设为 is_staff 和 is_superuser
+        - `staff` 类型自动设为 is_staff
+        - 其他类型则清除 is_staff（但不自动撤销 is_superuser，避免意外降级）
+        """
+        if self.user_type == 'admin':
+            self.is_staff = True
+            self.is_superuser = True
+        elif self.user_type == 'staff':
+            self.is_staff = True
+        else:
+            # 非管理员/员工的用户默认不应有后台登录权限
+            self.is_staff = False
+
+        super().save(*args, **kwargs)
+
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     bio = models.TextField(_('bio'), blank=True)

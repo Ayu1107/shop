@@ -7,10 +7,10 @@ from .models import User, UserProfile
 class UserRegistrationForm(UserCreationForm):
     email = forms.EmailField(
         max_length=254,
-        help_text=_('Required. 输入一个有效邮箱地址.'),
+        help_text=_('必填。请输入一个有效的邮箱地址。'),
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': _('Enter your email')
+            'placeholder': _('请输入邮箱地址')
         })
     )
     
@@ -20,7 +20,7 @@ class UserRegistrationForm(UserCreationForm):
         widgets = {
             'username': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': _('Choose a username')
+                'placeholder': _('请输入用户名')
             }),
             'user_type': forms.Select(attrs={
                 'class': 'form-control'
@@ -31,30 +31,30 @@ class UserRegistrationForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields['password1'].widget.attrs.update({
             'class': 'form-control',
-            'placeholder': _('Enter password')
+            'placeholder': _('请输入密码')
         })
         self.fields['password2'].widget.attrs.update({
             'class': 'form-control',
-            'placeholder': _('Confirm password')
+            'placeholder': _('确认密码')
         })
     
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if User.objects.filter(email=email).exists():
-            raise forms.ValidationError(_('A user with this email already exists.'))
+            raise forms.ValidationError(_('该邮箱已被注册。'))
         return email
 
 class UserLoginForm(AuthenticationForm):
     username = forms.CharField(
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': _('Username or Email')
+            'placeholder': _('用户名或邮箱')
         })
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': _('Password')
+            'placeholder': _('密码')
         })
     )
     
@@ -146,7 +146,7 @@ class PasswordChangeForm(forms.Form):
     def clean_current_password(self):
         current_password = self.cleaned_data.get('current_password')
         if not self.user.check_password(current_password):
-            raise forms.ValidationError(_('Current password is incorrect.'))
+            raise forms.ValidationError(_('当前密码不正确。'))
         return current_password
     
     def clean_new_password2(self):
@@ -154,7 +154,7 @@ class PasswordChangeForm(forms.Form):
         new_password2 = self.cleaned_data.get('new_password2')
         
         if new_password1 and new_password2 and new_password1 != new_password2:
-            raise forms.ValidationError(_("The two password fields didn't match."))
+            raise forms.ValidationError(_('两次输入的密码不一致。'))
         
         return new_password2
     

@@ -8,9 +8,12 @@ from django.db.models import Q
 from django.http import HttpResponse
 import csv
 import datetime
-from shop.decorators import staff_required, admin_required
+from django.urls import reverse
+from django.http import JsonResponse
+from .models import ExportJob
+from .tasks import generate_export_csv
+from shop.decorators import staff_required
 # Create your views here.
-
 
 @staff_required
 def product_list(request):
@@ -53,7 +56,6 @@ def product_list(request):
         'total_count': paginator.count,
     }
     return render(request, 'products/product_list.html', context)
-
 
 @staff_required
 def product_export_csv(request):
@@ -101,6 +103,43 @@ def product_export_csv(request):
     return response
 
 @staff_required
+def product_export_async(request):
+    """触发异步导出，创建 ExportJob 并调用 Celery 任务"""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': '仅支持 POST'}, status=405)
+
+    filters = {
+        'q': request.POST.get('q', '').strip(),
+        'category': request.POST.get('category', '').strip(),
+        'status': request.POST.get('status', '').strip(),
+    }
+
+    job = ExportJob.objects.create(job_type='products', filters=filters, created_by=request.user)
+    # enqueue task
+    generate_export_csv.delay(job.id)
+
+    return JsonResponse({'success': True, 'message': '导出任务已创建', 'job_id': job.id})
+
+@staff_required
+def export_job_status(request, pk):
+    job = get_object_or_404(ExportJob, pk=pk)
+    data = {
+        'id': job.id,
+        'status': job.status,
+        'file_url': job.file.url if job.file else None,
+        'message': job.message,
+    }
+    return JsonResponse({'success': True, 'job': data})
+
+@staff_required
+def export_job_download(request, pk):
+    job = get_object_or_404(ExportJob, pk=pk)
+    if not job.file:
+        return HttpResponse('File not ready', status=404)
+    # redirect to file URL (served by MEDIA)
+    return redirect(job.file.url)
+
+@staff_required
 def product_detail(request, pk):
     """
     商品详情页面
@@ -137,7 +176,6 @@ def product_detail(request, pk):
         'related_products': related_products,
     }
     return render(request, 'products/product_detail.html', context)
-
 
 @staff_required
 def product_create(request):
@@ -290,32 +328,25 @@ def category_delete(request, pk):
     if request.method == 'POST':
         category_name = category.name
         # 检查是否有商品关联到此分类
-        product_count = category.products.count()  # 这里修改了
-        
-        if product_count > 0:
-            # 如果是 AJAX 请求，返回 JSON 错误，避免前端无响应
-            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        product_count = category.products.count()
 
-                return JsonResponse({
-                    'success': False,
-                    'message': f'无法删除分类 "{category_name}"，因为还有 {product_count} 个商品关联到此分类。'
-                }, status=400)
-            #删除关联商品及子分类
-            with transaction.atomic():
+        # 使用事务确保一致性：对关联商品和子分类执行软删除，然后删除当前分类
+        with transaction.atomic():
+            if product_count > 0:
+                # 软删除当前分类下的商品
                 category.products.update(is_deleted=True)
-                category.delete()
 
+                # 软删除当前分类的所有子分类及其商品（直接一层）
                 subcategories = Category.objects.filter(parent=category)
                 for subcategory in subcategories:
                     subcategory.products.update(is_deleted=True)
                     subcategory.delete()
-                
-            return redirect('products:category_list')
 
-        category.delete()
-        print("分类删除成功")
+            # 软删除当前分类本身
+            category.delete()
+
         messages.success(request, f'分类 "{category_name}" 删除成功！')
-        print(category)
+
         # 对 AJAX 请求返回 JSON，前端负责刷新或跳转
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({

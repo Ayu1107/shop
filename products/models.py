@@ -397,10 +397,66 @@ class ProductImage(TimeStampedModel):
             ProductImage.objects.filter(
                 product=self.product
             ).exclude(pk=self.pk).update(is_primary=False)
+
+
+# ==================== 导出任务模型 ====================
+class ExportJob(TimeStampedModel):
+    """记录异步导出任务的状态与结果"""
+    JOB_TYPE_CHOICES = [
+        ('products', 'Products'),
+        ('orders', 'Orders'),
+        ('categories', 'Categories'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('completed', 'Completed'),
+        ('failed', 'Failed'),
+    ]
+
+    job_type = models.CharField('任务类型', max_length=32, choices=JOB_TYPE_CHOICES)
+    filters = models.JSONField('筛选条件', null=True, blank=True)
+    status = models.CharField('状态', max_length=16, choices=STATUS_CHOICES, default='pending', db_index=True)
+    file = models.FileField('导出文件', upload_to='exports/', null=True, blank=True)
+    message = models.TextField('消息', blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='export_jobs')
+    started_at = models.DateTimeField('开始时间', null=True, blank=True)
+    finished_at = models.DateTimeField('完成时间', null=True, blank=True)
+
+    class Meta:
+        db_table = 'export_job'
+        verbose_name = '导出任务'
+        verbose_name_plural = '导出任务'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.get_job_type_display()} - {self.id} - {self.status}'
+
+    def mark_processing(self):
+        self.status = 'processing'
+        from django.utils import timezone
+        self.started_at = timezone.now()
+        self.save(update_fields=['status', 'started_at'])
+
+    def mark_completed(self, file_path=None):
+        self.status = 'completed'
+        from django.utils import timezone
+        self.finished_at = timezone.now()
+        if file_path:
+            self.file.name = file_path
+        self.save(update_fields=['status', 'file', 'finished_at'])
+
+    def mark_failed(self, message=''):
+        self.status = 'failed'
+        self.message = message
+        from django.utils import timezone
+        self.finished_at = timezone.now()
+        self.save(update_fields=['status', 'message', 'finished_at'])
             
             # 更新商品主图
-            self.product.main_image = self.image
-            self.product.save(update_fields=['main_image'])
+        self.product.main_image = self.image
+        self.product.save(update_fields=['main_image'])
 
 
 # ==================== 商品规格/SKU模型 ====================

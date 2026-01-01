@@ -42,7 +42,7 @@
         <!-- 订单管理 -->
         <div class="sidebar-group-title">订单管理</div>
         
-        <a href="{% url 'orders:list' %}" class="sidebar-nav-item {% if 'orders' in request.path %}active{% endif %}">
+        <a href="{% url 'orders:order_list' %}" class="sidebar-nav-item {% if 'orders' in request.path %}active{% endif %}">
             <i class="fas fa-shopping-cart sidebar-nav-icon"></i>
             <span class="sidebar-nav-text">订单列表</span>
         </a>

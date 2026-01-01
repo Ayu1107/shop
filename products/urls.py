@@ -16,5 +16,8 @@ urlpatterns = [
     path('categories/<int:pk>/delete/', views.category_delete, name='category_delete'),
     path('categories/<int:pk>/toggle/', views.category_toggle, name='category_toggle'),
     path('export/csv/', views.product_export_csv, name='product_export_csv'),
+    path('export/async/', views.product_export_async, name='product_export_async'),
+    path('export/jobs/<int:pk>/status/', views.export_job_status, name='export_job_status'),
+    path('export/jobs/<int:pk>/download/', views.export_job_download, name='export_job_download'),
     path('inventory/', views.inventory, name='inventory'),  # 管理后台路径
 ]
